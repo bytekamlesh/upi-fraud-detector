@@ -207,7 +207,7 @@ function addCardToFeed(card) {
 }
 
 // ── WEBSOCKET ──────────────────────────────────────────────────────
-const ws = new WebSocket("ws://localhost:8000/ws");
+const ws = new WebSocket("wss://upi-fraud-detector-osmn.onrender.com/ws");
 
 ws.onopen = () => {
   document.getElementById("feed").innerHTML =
