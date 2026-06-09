@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UPI Fraud Detector — Live Dashboard</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Our CSS -->
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- FRAUD POPUP -->
+  <div id="fraud-popup">
+    <div class="pop-title">🚨 FRAUD DETECTED — TRANSACTION BLOCKED</div>
+    <div class="pop-amount" id="pop-amount">₹0</div>
+    <div class="pop-detail" id="pop-detail">Sender · Device · City</div>
+    <div class="pop-status">✅ Account Protected · User Alerted</div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <h1>🛡️ UPI Fraud Detection — Live Dashboard</h1>
+      <p>Multi-agent AI monitoring every transaction in real time</p>
+    </div>
+    <div class="live-dot"><div class="dot"></div> LIVE</div>
+  </header>
+
+  <!-- STAT CARDS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="num green"  id="cnt-allow">0</div>
+      <div class="label">ALLOWED</div>
+    </div>
+    <div class="stat">
+      <div class="num orange" id="cnt-challenge">0</div>
+      <div class="label">CHALLENGED</div>
+    </div>
+    <div class="stat">
+      <div class="num red"    id="cnt-block">0</div>
+      <div class="label">BLOCKED</div>
+    </div>
+    <div class="stat">
+      <div class="num white"  id="cnt-total">0</div>
+      <div class="label">TOTAL</div>
+    </div>
+    <div class="stat saved-card">
+      <div class="num green"  id="cnt-saved">₹0</div>
+      <div class="label">💰 SAVED FROM FRAUD</div>
+    </div>
+  </div>
+
+  <!-- CHART + AGENT BREAKDOWN -->
+  <div class="middle">
+    <div class="chart-box">
+      <h3>LIVE RISK SCORE</h3>
+      <canvas id="riskChart" height="130"></canvas>
+    </div>
+    <div class="agent-box">
+      <h3>LAST TRANSACTION — AGENT BREAKDOWN</h3>
+
+      <div class="agent-row">
+        <span class="agent-name">Velocity</span>
+        <div class="agent-bar-bg"><div class="agent-bar-fill" id="bar-velocity"       style="width:0%; background:#0096C7"></div></div>
+        <span class="agent-score" id="score-velocity"       style="color:#0096C7">0</span>
+      </div>
+      <div class="agent-row">
+        <span class="agent-name">Device</span>
+        <div class="agent-bar-bg"><div class="agent-bar-fill" id="bar-device"         style="width:0%; background:#9B5DE5"></div></div>
+        <span class="agent-score" id="score-device"         style="color:#9B5DE5">0</span>
+      </div>
+      <div class="agent-row">
+        <span class="agent-name">Graph</span>
+        <div class="agent-bar-bg"><div class="agent-bar-fill" id="bar-graph"          style="width:0%; background:#F4A261"></div></div>
+        <span class="agent-score" id="score-graph"          style="color:#F4A261">0</span>
+      </div>
+      <div class="agent-row">
+        <span class="agent-name">Behaviour</span>
+        <div class="agent-bar-bg"><div class="agent-bar-fill" id="bar-behaviour"      style="width:0%; background:#E63946"></div></div>
+        <span class="agent-score" id="score-behaviour"      style="color:#E63946">0</span>
+      </div>
+      <div class="agent-row">
+        <span class="agent-name">Time</span>
+        <div class="agent-bar-bg"><div class="agent-bar-fill" id="bar-time_pattern"   style="width:0%; background:#2D9348"></div></div>
+        <span class="agent-score" id="score-time_pattern"   style="color:#2D9348">0</span>
+      </div>
+      <div class="agent-row">
+        <span class="agent-name">Amount</span>
+        <div class="agent-bar-bg"><div class="agent-bar-fill" id="bar-amount_pattern" style="width:0%; background:#F9C74F"></div></div>
+        <span class="agent-score" id="score-amount_pattern" style="color:#F9C74F">0</span>
+      </div>
+
+      <div class="overall-row">
+        <span class="overall-label">Overall Risk</span>
+        <span class="overall-value" id="overall-risk">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE FRAUD MAP -->
+  <div class="map-row">
+    <div class="map-box">
+      <h3>🗺️ LIVE FRAUD MAP — INDIA</h3>
+      <div id="fraud-map"></div>
+    </div>
+    <div class="city-stats">
+      <h3>🏙️ FRAUD BY CITY</h3>
+      <div class="city-row">
+        <span class="city-name">Mumbai</span>
+        <div class="city-bar-bg"><div class="city-bar-fill" id="bar-Mumbai"    style="width:0%"></div></div>
+        <span class="city-count" id="count-Mumbai">0</span>
+      </div>
+      <div class="city-row">
+        <span class="city-name">Delhi</span>
+        <div class="city-bar-bg"><div class="city-bar-fill" id="bar-Delhi"     style="width:0%"></div></div>
+        <span class="city-count" id="count-Delhi">0</span>
+      </div>
+      <div class="city-row">
+        <span class="city-name">Jaipur</span>
+        <div class="city-bar-bg"><div class="city-bar-fill" id="bar-Jaipur"    style="width:0%"></div></div>
+        <span class="city-count" id="count-Jaipur">0</span>
+      </div>
+      <div class="city-row">
+        <span class="city-name">Bangalore</span>
+        <div class="city-bar-bg"><div class="city-bar-fill" id="bar-Bangalore" style="width:0%"></div></div>
+        <span class="city-count" id="count-Bangalore">0</span>
+      </div>
+      <div class="city-row">
+        <span class="city-name">Hyderabad</span>
+        <div class="city-bar-bg"><div class="city-bar-fill" id="bar-Hyderabad" style="width:0%"></div></div>
+        <span class="city-count" id="count-Hyderabad">0</span>
+      </div>
+      <div class="city-row">
+        <span class="city-name">Unknown</span>
+        <div class="city-bar-bg"><div class="city-bar-fill" id="bar-Unknown"   style="width:0%"></div></div>
+        <span class="city-count" id="count-Unknown">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSACTION FEED -->
+  <div class="feed-title">LIVE TRANSACTION FEED</div>
+  <div id="feed">
+    <div class="waiting">⏳ Connecting to fraud detection engine...</div>
+  </div>
+
+  <!-- Our JS (loaded last so DOM is ready) -->
+  <script src="app.js"></script>
+
+</body>
+</html>
